@@ -56,6 +56,7 @@
   "hack_wrong": "Greșit. %s din 4 sunt corecte.",
   "stop": "oprește",
   "err_generic": "Nu a mers.",
+  "err_cuffed": "Nu cât timp ești reținut.",
   "err_far": "Apropie-te de organizator.",
   "err_job": "Nu poți face asta în timpul serviciului.",
   "err_busy": "Altă echipă se ocupă. Revino mai târziu.",

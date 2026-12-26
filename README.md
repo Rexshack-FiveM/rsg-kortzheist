@@ -45,6 +45,9 @@ See DOCS.md for details and for what is not in it.
 Uses the shared webhook system of rsg-core, channel `kortzheist`. Set `set rsg_webhook_kortzheist "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Logged: heists started (`Config.LogStart`), paid (`Config.LogPaid`), failed (`Config.LogLost`) and the staff command (`Config.LogAdmin`).
 
+## 1.0.1: fixes
+A player who is cuffed or in jail (rsg-police) can no longer plan the heist or go in, which took them away from the officers. A bag dropped inside by a knocked-out member can only be picked up once. A changed game client could take the same bag again and again.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

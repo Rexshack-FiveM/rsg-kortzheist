@@ -56,6 +56,7 @@
   "hack_wrong": "Fout. %s van 4 kloppen.",
   "stop": "stoppen",
   "err_generic": "Dat is niet gelukt.",
+  "err_cuffed": "Niet terwijl je vastzit.",
   "err_far": "Loop naar de planner toe.",
   "err_job": "Dat kan niet terwijl je dienst hebt.",
   "err_busy": "Een andere ploeg is bezig. Kom later terug.",

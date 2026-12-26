@@ -56,6 +56,7 @@
   "hack_wrong": "Errado. %s de 4 estão certas.",
   "stop": "parar",
   "err_generic": "Isso não funcionou.",
+  "err_cuffed": "Não enquanto estiver detido.",
   "err_far": "Chegue perto do planejador.",
   "err_job": "Você não pode fazer isso em serviço.",
   "err_busy": "Outra equipe está nisso. Volte mais tarde.",
