@@ -30,7 +30,6 @@ function Heist.model(name)
     return IsModelInCdimage(hash) and load(RequestModel, HasModelLoaded, hash, 8000) and hash or nil
 end
 function Heist.dict(name) return load(RequestAnimDict, HasAnimDictLoaded, name, 5000) end
-function Heist.ptfx(name) return load(RequestNamedPtfxAsset, HasNamedPtfxAssetLoaded, name, 4000) end
 
 function Heist.dead() return IsEntityDead(PlayerPedId()) end
 

@@ -114,5 +114,8 @@ A player who is cuffed or in jail (rsg-police) can no longer plan the heist or g
 ## 1.1.0: more puzzles
 With rsg-puzzles running, the laser panel asks for the switches or a circuit board, and the vault door for a fingerprint or a password, picked at random in every heist (`Config.Puzzles`, with the level). Without rsg-puzzles nothing changes.
 
+## 1.1.1: clean-up
+Unused code is gone. Nothing works differently.
+
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store
