@@ -38,6 +38,13 @@ Config.PrepGuards = 4         -- around the crate with the device (0 to 6)
 Config.Code = { tries = 3, lock = 15 }                       -- the access code: wrong answers, and seconds locked after that
 Config.Grid = { presses = 5, seconds = 60 }                  -- the laser grid: how mixed up it is (3 to 8), and time for it
 Config.Hack = { tries = 3, lock = 10, seconds = 45 }         -- the fingerprint at the vault
+-- What the laser panel and the vault door ask for, one of these at random in every heist. 'grid' and 'fingerprint' are the ones above.
+-- 'circuit' (line up the blocks of a circuit board) and 'password' (put letters in order) come from rsg-puzzles; without it they are left out.
+Config.Puzzles = {
+    lasers = { 'grid', 'circuit' },
+    vault = { 'fingerprint', 'password' },
+    level = 'normal',         -- how hard the ones of rsg-puzzles are: 'easy', 'normal' or 'hard'. Tries and time are in its config
+}
 Config.LaserDamage = 8        -- health for touching a laser. It also sets off the alarm
 
 -- What can be taken. Dollars for the whole crew, before rsg-economy's fare multiplier.

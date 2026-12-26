@@ -15,7 +15,7 @@ A heist on the Kortz Center for one to four players, with the rooms, art and ani
    - **Sewers** ($800, quiet) close to the vault.
    - **Loading bay** ($1,200, loud): the alarm goes off at once.
 5. **Go in.** The leader opens the marked door, and everybody of the crew within 15 metres goes along. The leader pays now, from cash or bank.
-6. **In the basement:** enter the access code, turn off the laser grid, hack the vault door. Touching a laser hurts and sets off the alarm.
+6. **In the basement:** enter the access code, turn off the lasers, hack the vault door. Touching a laser hurts and sets off the alarm.
 7. **Take the painting.** Quiet: swap it for the fake (32 s). With the alarm on: cut it out (22 s). Four more paintings hang in the vault, and six pieces upstairs are worth taking. Everybody can carry four of those. `X` stops.
 8. **Get out** through any way in and bring the art to the buyer within 15 minutes. Everything that was delivered is shared equally by those who reached the buyer.
 
@@ -47,6 +47,9 @@ Logged: heists started (`Config.LogStart`), paid (`Config.LogPaid`), failed (`Co
 
 ## 1.0.1: fixes
 A player who is cuffed or in jail (rsg-police) can no longer plan the heist or go in, which took them away from the officers. A bag dropped inside by a knocked-out member can only be picked up once. A changed game client could take the same bag again and again.
+
+## 1.1.0: more puzzles
+With rsg-puzzles running, the laser panel asks for the switches or a circuit board, and the vault door for a fingerprint or a password, picked at random in every heist (`Config.Puzzles`, with the level). Without rsg-puzzles nothing changes.
 
 ## Support
 - https://buymeacoffee.com/rexshack

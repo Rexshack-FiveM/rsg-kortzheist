@@ -512,6 +512,26 @@ local function active(src)
     if m.state == 'plan' and GetPlayerRoutingBucket(src) == 0 or m.state == 'in' and GetPlayerRoutingBucket(src) == BUCKET then return h, m end
 end
 
+-- A puzzle of rsg-puzzles for a player: its number, or nil when it cannot be used. Its result can be asked once.
+local function newPuzzle(src, kind, level)
+    if GetResourceState('rsg-puzzles') ~= 'started' then return nil end
+    local ok, id = pcall(function() return exports['rsg-puzzles']:Create(src, kind, level) end)
+    return ok and id or nil
+end
+local function puzzleResult(src, id)
+    local ok, how = pcall(function() return exports['rsg-puzzles']:Result(src, id) end)
+    return ok and how or nil
+end
+-- What the laser panel or the vault door asks for in this heist: a number from rsg-puzzles, or nil for the heist's own puzzle.
+local function otherPuzzle(h, w, src)
+    local list = Config.Puzzles[w.kind] or {}
+    h.puzzles = h.puzzles or {}
+    h.puzzles[w.kind] = h.puzzles[w.kind] or list[math.random(math.max(1, #list))] or 'own'
+    local kind = h.puzzles[w.kind]
+    if kind == 'circuit' or kind == 'password' then w.id = newPuzzle(src, kind, Config.Puzzles.level) end
+    return w.id
+end
+
 local function puzzle() -- which four pieces belong to the fingerprint
     local target, pieces, answer = math.random(1, 99999), {}, {}
     for part = 1, 4 do
@@ -572,8 +592,13 @@ local WORK = {
         end },
     -- inside: the three puzzles are answered with `try`
     computer = { stage = 'code', at = function() return Kortz.spots.computer end, try = true, open = function(_, w) w.tries = Config.Code.tries return { tries = w.tries } end },
-    lasers = { stage = 'lasers', at = function() return Kortz.spots.laser_panel end, try = true, open = function(_, w) w.grid = newGrid() return { grid = w.grid, seconds = Config.Grid.seconds } end },
-    vault = { stage = 'door', at = function() return Kortz.spots.vault_pad end, try = true, open = function(_, w)
+    lasers = { stage = 'lasers', at = function() return Kortz.spots.laser_panel end, try = true, open = function(h, w, src)
+        if otherPuzzle(h, w, src) then return { id = w.id } end
+        w.grid = newGrid()
+        return { grid = w.grid, seconds = Config.Grid.seconds }
+    end },
+    vault = { stage = 'door', at = function() return Kortz.spots.vault_pad end, try = true, open = function(h, w, src)
+        if otherPuzzle(h, w, src) then return { id = w.id } end
         w.tries = Config.Hack.tries
         local p
         p, w.answer = puzzle()
@@ -659,6 +684,16 @@ local function openVault(h)
     if hold > 0 then h.holdTill = h.vaultAt + hold end
     tell(h, 'in', 'vault_open', 'success', 'star')
 end
+local function lasersOff(h)
+    h.stage = 'door'
+    tell(h, 'in', 'lasers_off', 'success', 'star')
+end
+-- Solved: nobody else has to go on with the same puzzle.
+local function solved(h, kind)
+    for _, o in pairs(h.members) do if o.work and o.work.kind == kind then o.work = nil end end
+    sync(h)
+    return { ok = true }
+end
 -- An answer to one of the three puzzles.
 local TRY = {
     computer = function(h, _, w, v)
@@ -677,8 +712,7 @@ local TRY = {
             press(grid, n)
         end
         if lit(grid) then return nil end
-        h.stage = 'door'
-        tell(h, 'in', 'lasers_off', 'success', 'star')
+        lasersOff(h)
         return true
     end,
     vault = function(h, _, w, v)
@@ -700,19 +734,32 @@ Callback.register('try', function(src, value)
     local h, m = active(src)
     local w = m and m.work
     local d = w and WORK[w.kind]
-    if not d or not d.try or h.stage ~= d.stage then return fail('err_generic') end
+    if not d or not d.try or w.id or h.stage ~= d.stage then return fail('err_generic') end
     local took = GetGameTimer() - w.at
     if not near(src, d.at(h), Config.Reach) or took > (LIMIT[w.kind] + 5) * 1000 or took < 1500 then m.work = nil return fail('err_generic') end
     local ok, err, lock, right = TRY[w.kind](h, m, w, value)
     if ok == nil then return fail('err_generic') end
-    if ok then
-        for _, o in pairs(h.members) do if o.work and o.work.kind == w.kind then o.work = nil end end
-        sync(h)
-        return { ok = true }
-    end
+    if ok then return solved(h, w.kind) end
     if w.tries > 0 then return { ok = false, err = err, right = right, tries = w.tries } end
     m.work, h.lockedTill = nil, GetGameTimer() + lock * 1000
     return { ok = false, err = 'err_locked', arg = lock, over = true }
+end)
+
+-- The end of a puzzle of rsg-puzzles.
+Callback.register('puzzleDone', function(src)
+    local h, m = active(src)
+    local w = m and m.work
+    if not w or not w.id then return fail('err_generic') end
+    local d = WORK[w.kind]
+    m.work = nil
+    local how = puzzleResult(src, w.id)
+    if how == 'failed' then
+        h.lockedTill = GetGameTimer() + Config.Hack.lock * 1000
+        return fail('err_locked', Config.Hack.lock)
+    end
+    if how ~= 'solved' or h.stage ~= d.stage or not near(src, d.at(h), Config.Reach) then return fail('err_generic') end
+    if w.kind == 'lasers' then lasersOff(h) else openVault(h) end
+    return solved(h, w.kind)
 end)
 
 ---------------------------------------------------------------- going in

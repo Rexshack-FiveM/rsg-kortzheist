@@ -16,8 +16,8 @@ The rooms, props, animations, ways in and points of interest are in the game's s
 |---|---|
 | `plan` | Photos, preparations, choosing the way in. Dropped after `PlanMinutes`, or when the leader leaves the crew |
 | `code` | The access code at the security computer |
-| `lasers` | The laser grid: 16 switches, each also flips its neighbours |
-| `door` | The fingerprint at the vault door |
+| `lasers` | The laser panel: 16 switches where each also flips its neighbours, or a circuit board |
+| `door` | The vault door: a fingerprint or a password |
 | `vault` | The painting, four more paintings, and the pieces upstairs |
 
 After the way out a member has `EscapeMinutes` to reach the buyer. The heist ends when nobody is inside or on the way. A crew that comes out with empty hands is done at once.
@@ -58,7 +58,7 @@ Everything that was delivered is added up, multiplied by rsg-economy's fare mult
 | `UseTarget`, `Reach`, `CrewDistance` | Using things |
 | `PhotoPrompt`, `PhotoRange`, `BoxEffect` | Scouting |
 | `Prep`, `PrepCar`, `PrepGuards` | Preparations |
-| `Code`, `Grid`, `Hack`, `LaserDamage` | Puzzles and lasers |
+| `Code`, `Grid`, `Hack`, `Puzzles`, `LaserDamage` | Puzzles and lasers |
 | `Main`, `Art`, `Hall`, `Case`, `Pieces` | Values and times |
 | `EscapeMinutes`, `BuyerDistance`, `PayTo` | The buyer |
 | `Guards` | Models, health, aim, weapons, senses, reinforcements |
@@ -110,6 +110,9 @@ Events: `start`, `paid`, `lost`, `admin` (`Config.LogStart`, `LogPaid`, `LogLost
 
 ## 1.0.1: fixes
 A player who is cuffed or in jail (rsg-police) can no longer plan the heist or go in, which took them away from the officers. A bag dropped inside by a knocked-out member can only be picked up once. A changed game client could take the same bag again and again.
+
+## 1.1.0: more puzzles
+With rsg-puzzles running, the laser panel asks for the switches or a circuit board, and the vault door for a fingerprint or a password, picked at random in every heist (`Config.Puzzles`, with the level). Without rsg-puzzles nothing changes.
 
 ## Support
 https://buymeacoffee.com/rexshack · https://rexshack.tebex.store

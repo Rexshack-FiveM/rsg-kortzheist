@@ -158,6 +158,17 @@ end
 RegisterNUICallback('gameEnd', function(d, cb) cb({}) closeGame(type(d) == 'table' and d.done == true) end)
 RegisterNUICallback('gameTry', function(d, cb) cb(game and type(d) == 'table' and Callback.await('try', d.value) or { ok = false, err = 'err_generic' }) end)
 
+-- A puzzle of rsg-puzzles. Waits for its end: 'solved', 'failed' or 'stopped', also when that resource is restarted meanwhile.
+local function shared(id, at, reach)
+    local how, done
+    CreateThread(function()
+        local ok, res = pcall(function() return exports['rsg-puzzles']:Play(id, { at = at, reach = reach }) end)
+        how, done = ok and res, true
+    end)
+    while not done and GetResourceState('rsg-puzzles') == 'started' do Wait(50) end
+    return how or 'stopped'
+end
+
 function Heist.puzzle(kind, at)
     Heist.doing(function()
         local ped = PlayerPedId()
@@ -173,7 +184,11 @@ function Heist.puzzle(kind, at)
             if kind ~= 'computer' then tool = hold('m61_hackdevice_01a', 28422) end
         else dict = nil end
         res.kind, res.code = kind, Heist.now and Heist.now.code
-        local done = play(res, at)
+        local done
+        if res.id then
+            local how = shared(res.id, at, Config.Reach + 1.5)
+            done = how ~= 'stopped' and Heist.call('puzzleDone') ~= nil
+        else done = play(res, at) end
         if done then PlaySoundFrontend(-1, 'Hack_Success', 'DLC_HEIST_BIOLAB_PREP_HACKING_SOUNDS', true) else Callback.await('stop') end
         if not Heist.dead() then ClearPedTasks(ped) end
         drop(tool)
@@ -181,7 +196,12 @@ function Heist.puzzle(kind, at)
     end)
 end
 
-AddEventHandler('rsg-kortzheist:client:changed', function(h) if not h or h.state ~= 'in' then closeGame(false) end end)
+AddEventHandler('rsg-kortzheist:client:changed', function(h)
+    if not h or h.state ~= 'in' then
+        closeGame(false)
+        if Heist.busy and GetResourceState('rsg-puzzles') == 'started' then exports['rsg-puzzles']:Stop() end
+    end
+end)
 AddEventHandler('onResourceStop', function(res)
     if res == GetCurrentResourceName() and game then
         SetNuiFocusKeepInput(false)
